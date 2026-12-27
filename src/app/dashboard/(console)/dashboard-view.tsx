@@ -5,7 +5,7 @@ import { BrandLogo } from "@/components/brand-logo";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { advanceOrder, useOrders, useTables, type StoredOrder } from "@/lib/order-store";
-import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { ArrowRight, Bell, Moon, Sun, ChefHat, CircleCheck, Clock, Search, Flame, LogOut, QrCode, User, LayoutDashboard, Table2, TriangleAlert, UtensilsCrossed, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast, Toaster } from "@/components/toast";
@@ -379,17 +379,8 @@ export function DashboardView() {
 
   const late = orders.filter((o) => waitedMin(o) > LATE_AFTER_MIN).length;
 
-  return (
-    <div className="dash-root flex min-h-screen bg-(--d-bg) text-(--d-ink)">
-      <Toaster />
-      <SignOutDialog open={signOutOpen} busy={signingOut} onOpenChange={setSignOutOpen} onConfirm={signOut} />
-      {/* Phones: slim top bar here, section tabs in the bottom bar below. */}
-      <div suppressHydrationWarning className="fixed inset-x-0 top-0 z-30 flex h-[calc(3rem+env(safe-area-inset-top))] items-center justify-between bg-(--d-surface)  px-4 pt-[env(safe-area-inset-top)] text-(--d-surface-ink) md:hidden print:hidden">
-        <div className="flex items-center gap-2.5">
-          <BrandLogo className="size-7" />
-          <p className="font-heading text-lg font-semibold">Parosa</p>
-        </div>
-        <div className="relative -mr-1">
+  const profileMenu = (
+        <div className="relative -mr-1 shrink-0">
           <button
             onClick={() => setMenuOpen((v) => !v)}
             aria-label="Profile menu"
@@ -397,7 +388,7 @@ export function DashboardView() {
             aria-haspopup="menu"
             className={`flex size-11 items-center justify-center rounded-full transition-colors duration-200 hover:bg-white/10 ${PRESS}`}
           >
-            <span className="flex size-8 items-center justify-center rounded-full bg-(--d-primary) text-sm font-bold text-(--d-primary-fg)">
+            <span className="flex size-8 items-center justify-center rounded-full bg-(--d-pill) text-sm font-bold text-(--d-surface-ink)">
               {email ? email.charAt(0).toUpperCase() : <User className="size-4" aria-hidden />}
             </span>
           </button>
@@ -426,8 +417,21 @@ export function DashboardView() {
             </>
           )}
         </div>
+  );
+
+  return (
+    <div className="dash-root flex min-h-screen bg-(--d-bg) text-(--d-ink)">
+      <Toaster />
+      <SignOutDialog open={signOutOpen} busy={signingOut} onOpenChange={setSignOutOpen} onConfirm={signOut} />
+      {/* Phones: slim top bar here, section tabs in the bottom bar below. */}
+      <div suppressHydrationWarning className={`fixed inset-x-0 top-0 z-30 h-[calc(3rem+env(safe-area-inset-top))] items-center justify-between bg-(--d-surface) px-4 pt-[env(safe-area-inset-top)] text-(--d-surface-ink) print:hidden ${section === "Overview" ? "hidden" : "flex md:hidden"}`}>
+        <div className="flex items-center gap-2.5">
+          <BrandLogo className="size-7" />
+          <p className="font-heading text-lg font-semibold">Parosa</p>
+        </div>
+        {profileMenu}
       </div>
-      <nav suppressHydrationWarning aria-label="Sections" className="fixed inset-x-2 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-30 flex h-16 items-center justify-between rounded-full bg-(--d-surface) px-2 shadow-[0_8px_24px_rgba(7,26,20,0.35)] md:hidden print:hidden">
+      <nav suppressHydrationWarning aria-label="Sections" className="fixed inset-x-0 bottom-0 z-30 flex border-t border-(--d-border) bg-(--d-card) pb-[env(safe-area-inset-bottom)] md:hidden print:hidden">
         {nav.map(({ name, href, icon: Icon }) => {
           const active = section === name;
           const label = name === "Live orders" ? "Orders" : name === "QR codes" ? "QR" : name;
@@ -435,15 +439,11 @@ export function DashboardView() {
             <Link
               key={name}
               href={href}
-              aria-label={name}
               aria-current={active ? "page" : undefined}
-              className={`relative flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full text-[13px] font-semibold ${PRESS} ${
-                active ? "bg-(--d-primary) px-3.5 text-(--d-primary-fg)" : "px-3 text-(--d-surface-muted)"
-              }`}
+              className={`flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 text-[11px] font-semibold ${PRESS} ${active ? "text-(--d-accent-text)" : "text-(--d-muted-text)"}`}
             >
               <Icon className="size-5 shrink-0" aria-hidden />
-              {active && <span>{label}</span>}
-              {name === "QR codes" && !active && <span aria-hidden className="absolute right-1.5 top-1.5 size-2 rounded-full bg-(--d-primary)" />}
+              <span className="max-w-full truncate">{label}</span>
             </Link>
           );
         })}
@@ -518,7 +518,7 @@ export function DashboardView() {
         </div>
       </aside>
 
-      <main className="min-w-0 flex-1 px-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-[calc(4.25rem+env(safe-area-inset-top))] md:p-8 print:p-0">
+      <main className={`min-w-0 flex-1 px-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:p-8 print:p-0 ${section === "Overview" ? "pt-[calc(1rem+env(safe-area-inset-top))]" : "pt-[calc(4.25rem+env(safe-area-inset-top))]"}`}>
         {section === "Overview" ? (
           <header className="mb-6 hidden items-center justify-between gap-3 md:flex">
             <div>
@@ -600,17 +600,31 @@ export function DashboardView() {
               loaded={all !== null}
               tablesLoaded={tables !== null}
               now={now}
-              name={email ? email.split("@")[0].replace(/[._-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) : ""}
+              profile={profileMenu}
               sales={sales}
               trend={salesTrend}
               noOrders={orderCount === 0}
+              hourly={hourly}
               counts={{ new: orders.filter((o) => o.status === "new").length, preparing: orders.filter((o) => o.status === "preparing").length, ready: orders.filter((o) => o.status === "ready").length }}
-              late={late}
+              late={orders
+                .filter((o) => waitedMin(o) > LATE_AFTER_MIN)
+                .sort((a, b) => a.createdAt - b.createdAt)
+                .slice(0, 3)
+                .map((o) => ({
+                  id: o.id,
+                  table: o.table,
+                  status: o.status as "new" | "preparing" | "ready",
+                  mins: Math.round(waitedMin(o)),
+                  items: o.items.map((i) => `${i.qty}× ${menuById.get(i.menuId)?.name ?? "Item"}`).join(", "),
+                }))}
+              lateTotal={late}
               orderCount={orderCount}
               averageOrder={averageOrder}
               activeTables={activeTables}
               totalTables={tables?.length ?? 0}
-              top={topItems.slice(0, 3)}
+              top={topItems}
+              topTotal={topTotal}
+              itemsToday={itemsToday}
             />
             <div className="hidden space-y-6 md:block">
               {/* Sales hero + three compact stats */}
@@ -725,21 +739,17 @@ export function DashboardView() {
                       <p className="flex h-full min-h-24 items-center justify-center rounded-2xl bg-(--d-soft) px-4 text-center text-sm text-(--d-muted-text)">No sales yet today. Bars appear with the first paid order.</p>
                     ) : (
                       <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 600, height: 240 }}>
-                        <BarChart data={hourly} margin={{ top: 8, right: 4, bottom: 0, left: 0 }}>
+                        <LineChart data={hourly} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
                           <CartesianGrid vertical={false} stroke="var(--d-grid)" />
                           <XAxis dataKey="hour" axisLine={false} tickLine={false} tickMargin={8} minTickGap={4} tick={{ fontSize: 11, fill: "var(--d-muted)" }} />
                           <YAxis axisLine={false} tickLine={false} width={44} ticks={yTicks} domain={[0, maxHourSales || 1]} tickFormatter={moneyTick} tick={{ fontSize: 11, fill: "var(--d-muted)" }} />
                           <Tooltip
-                            cursor={{ fill: "var(--d-grid)" }}
+                            cursor={false}
                             formatter={(v) => [inr(Number(v)), "Sales"]}
                             contentStyle={{ borderRadius: 12, border: "1px solid var(--d-border)", background: "var(--d-card)", color: "var(--d-ink)", boxShadow: "none", fontSize: 12 }}
                           />
-                          <Bar dataKey="sales" radius={[6, 6, 0, 0]} maxBarSize={28} isAnimationActive={false}>
-                            {hourly.map((h) => (
-                              <Cell key={h.hour} fill={maxHourSales > 0 && h.sales === maxHourSales ? "var(--d-primary)" : "var(--d-primary-soft)"} />
-                            ))}
-                          </Bar>
-                        </BarChart>
+                          <Line dataKey="sales" type="natural" stroke="var(--d-primary)" strokeWidth={2} dot={{ fill: "var(--d-primary)" }} activeDot={{ r: 6 }} isAnimationActive={false} />
+                        </LineChart>
                       </ResponsiveContainer>
                     )}
                   </div>

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { CircleAlert, Eye, EyeOff, Loader2, Lock, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabaseBrowser } from "@/lib/supabase/browser";
+import { GuestLoginButton } from "./guest-login-button";
 
 export function LoginForm({ mode = "login" }: { mode?: "login" | "signup" }) {
   const signup = mode === "signup";
@@ -107,6 +108,7 @@ export function LoginForm({ mode = "login" }: { mode?: "login" | "signup" }) {
           {error}
         </p>
       )}
+      <GuestLoginButton />
       <p className="pt-2 text-center text-sm text-(--d-muted-text)">
         {signup ? "Already have an account?" : "No account yet?"}{" "}
         <Link href={signup ? "/login" : "/signup"} className="font-semibold text-(--d-accent-text) hover:underline">

@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import { X } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
+import { GuestLoginButton } from "./guest-login-button";
 
 /** Shown as soon as the app opens: this is the staff panel, guests order through the table QR. */
 export function StaffNotice() {
@@ -22,7 +22,7 @@ export function StaffNotice() {
           <Dialog.Description className="mt-1 text-sm text-(--d-muted-text)">Restaurant admin panel. Try it in 4 steps.</Dialog.Description>
           <ol className="mt-5 space-y-2 text-left text-sm">
             {[
-              ["Log in", "or create an account."],
+              ["Continue as guest", "or log in."],
               ["Open QR codes", "and pick a table."],
               ["Scan it", "with another phone and order."],
               ["Watch live", "in Live orders."],
@@ -33,12 +33,9 @@ export function StaffNotice() {
               </li>
             ))}
           </ol>
-          <Link
-            href="/signup"
-            className="mt-5 flex h-12 w-full items-center justify-center rounded-full bg-(--d-surface) text-sm font-semibold text-(--d-surface-ink) transition-all duration-200 hover:bg-[#243d36] active:scale-[0.98] motion-reduce:transition-none"
-          >
-            Create account
-          </Link>
+          <div className="mt-5">
+            <GuestLoginButton />
+          </div>
           <Dialog.Close className="mt-3 h-12 w-full rounded-full bg-(--d-primary) text-sm font-semibold text-(--d-primary-fg) transition-all duration-200 hover:bg-(--d-primary-hover) active:scale-[0.98] motion-reduce:transition-none">
             Continue to login
           </Dialog.Close>
