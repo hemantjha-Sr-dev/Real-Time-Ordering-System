@@ -36,7 +36,7 @@ export function GuestLoginButton() {
         variant="outline"
         onClick={go}
         disabled={busy}
-        className="h-[52px] w-full rounded-[14px] border-(--d-ink)/20 bg-transparent text-base font-semibold text-(--d-ink) hover:bg-(--d-soft) disabled:opacity-70"
+        className="h-12 w-full rounded-xl border-(--d-border) bg-white text-base font-semibold text-(--d-ink) hover:bg-(--d-soft) disabled:opacity-70"
       >
         {busy ? (
           <>
