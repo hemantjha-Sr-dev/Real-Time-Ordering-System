@@ -1,7 +1,6 @@
 /**
- * Who counts as staff: any signed-in Supabase user. That is safe because public sign-up is
- * turned off in Supabase, so only accounts you create yourself can sign in.
- * Optional extra lock: set STAFF_EMAILS (comma-separated) and only those emails get in.
+ * Who counts as staff: any signed-in Supabase user (open sign-up, demo mode).
+ * To lock it down, set STAFF_EMAILS (comma-separated) and only those emails get in.
  */
 export function isStaffEmail(email: string | null | undefined): boolean {
   if (!email) return false;

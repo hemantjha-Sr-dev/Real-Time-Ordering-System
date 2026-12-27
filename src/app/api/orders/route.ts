@@ -17,8 +17,9 @@ const include = { items: true, tableRef: true } as const;
 
 /** Only staff can list every order. Guests read their own order by id. */
 export async function GET() {
-  if (!(await getStaff())) return NextResponse.json({ error: "Staff only" }, { status: 401 });
-  return NextResponse.json(await listOrders());
+  const staff = await getStaff();
+  if (!staff) return NextResponse.json({ error: "Staff only" }, { status: 401 });
+  return NextResponse.json(await listOrders(staff.restaurantId));
 }
 
 export async function POST(request: Request) {
@@ -41,8 +42,9 @@ export async function POST(request: Request) {
 
   const ids = [...new Set(lines.map((l) => l.menuId))];
 
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
-  const ipHash = createHash("sha256").update(`${process.env.RATE_LIMIT_SALT ?? ""}${ip}`).digest("hex").slice(0, 32);
+  // The platform sets x-real-ip; the first x-forwarded-for entry can be forged by the client, the last cannot.
+  const ip = request.headers.get("x-real-ip") || request.headers.get("x-forwarded-for")?.split(",").pop()?.trim() || "unknown";
+  const ipHash = createHash("sha256").update(`${process.env.RATE_LIMIT_SALT ?? process.env.DATABASE_URL ?? ""}${ip}`).digest("hex").slice(0, 32);
   const since = new Date(Date.now() - WINDOW_MS);
 
   // Every lookup is independent, so they all run together: one round trip to the database, not six.
@@ -51,7 +53,7 @@ export async function POST(request: Request) {
     db.table.findUnique({ where: { token: tableToken } }),
     // Same press twice -> same order (answered before the limits so retries always work).
     db.order.findUnique({ where: { requestId }, include }),
-    db.menuItem.findMany({ where: { id: { in: ids }, available: true } }),
+    db.table.findUnique({ where: { token: tableToken } }).then((t) => (t ? db.menuItem.findMany({ where: { restaurantId: t.restaurantId, id: { in: ids }, available: true } }) : [])),
     db.order.count({ where: { tableRef: { token: tableToken }, createdAt: { gte: since } } }),
     db.order.count({ where: { ipHash, createdAt: { gte: since } } }),
   ]);
@@ -74,12 +76,14 @@ export async function POST(request: Request) {
       data: {
         id,
         requestId,
+        restaurantId: table.restaurantId,
         table: table.id,
         ipHash,
         note: note || null,
         items: {
           create: lines.map((l, n) => ({
             menuItemId: l.menuId,
+            name: menuItems.find((m) => m.id === l.menuId)!.name,
             qty: l.qty,
             price: price.get(l.menuId)! + checked[n]!.delta,
             options: checked[n]!.ids,
@@ -92,7 +96,7 @@ export async function POST(request: Request) {
     after(async () => {
       await db.table
         .update({
-          where: { id: table.id },
+          where: { restaurantId_id: { restaurantId: table.restaurantId, id: table.id } },
           data: { status: "occupied", ...(table.status === "free" ? { occupiedSince: created.createdAt } : {}) },
         })
         .catch(() => {});

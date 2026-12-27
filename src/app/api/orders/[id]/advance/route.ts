@@ -7,7 +7,8 @@ const NEXT = { new: "preparing", preparing: "ready", ready: "served", served: "s
 const STATUSES = Object.keys(NEXT);
 
 export async function POST(request: Request, ctx: { params: Promise<{ id: string }> }) {
-  if (!(await getStaff())) return NextResponse.json({ error: "Staff only" }, { status: 401 });
+  const staff = await getStaff();
+  if (!staff) return NextResponse.json({ error: "Staff only" }, { status: 401 });
   const { id } = await ctx.params;
   const body = await request.json().catch(() => null);
   const from = STATUSES.includes(body?.from) ? (body.from as keyof typeof NEXT) : null;
@@ -15,9 +16,9 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
   // With `from`, the order only moves if it is still in the status the staff member saw, so a
   // double click (or two staff on two screens) moves it one step, not two.
   const moved = from
-    ? await db.order.updateMany({ where: { id, status: from }, data: { status: NEXT[from] } })
+    ? await db.order.updateMany({ where: { id, restaurantId: staff.restaurantId, status: from }, data: { status: NEXT[from] } })
     : null;
-  const order = await db.order.findUnique({ where: { id }, include: { items: true } });
+  const order = await db.order.findFirst({ where: { id, restaurantId: staff.restaurantId }, include: { items: true } });
   if (!order) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   if (!from) {

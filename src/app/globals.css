@@ -8,7 +8,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter);
+  --font-sans: var(--font-inter), var(--font-devanagari), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-playfair);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -153,36 +153,65 @@
   100% { box-shadow: 0 0 0 3px rgba(181, 80, 42, 0); }
 }
 
-/* Staff dashboard colours. Light is the default; the dashboard adds .dash-dark to <html> for dark mode. */
+/* Staff app colours. Light is the default; the app adds .dash-dark to <html> for dark mode. */
 :root {
-  --d-bg: #F5EFE2;
-  --d-card: #ffffff;
-  --d-soft: #F5EFE2;
+  --d-bg: #F4EFE3;
+  --d-card: #FFFFFF;
+  --d-soft: #F4EFE3;
   --d-border: #E6DCC6;
-  --d-col: #EAE2D0;
+  --d-col: #EBE3D0;
   --d-hover: #E9DFC9;
   --d-hl: #E3D6BC;
-  --d-ink: #1B2F2A;
-  --d-pill: #1B2F2A;
-  --d-accent-text: #B5502A;
-  --d-muted: rgba(27, 47, 42, 0.65);
-  --d-grid: rgba(27, 47, 42, 0.08);
+  --d-ink: #1F2E2A;
+  --d-muted-text: #5C6661;
+  --d-muted: #5C6661;
+  --d-grid: rgba(31, 46, 42, 0.08);
+  --d-pill: #1F2E2A;
+  --d-primary: #9C4A28;
+  --d-primary-hover: #833C1F;
+  --d-primary-fg: #FFFFFF;
+  --d-primary-soft: #F9E9E1;
+  --d-accent-text: #9C4A28;
+  --d-surface: #1F2E2A;
+  --d-surface-2: #2B4B42;
+  --d-surface-ink: #F4EFE3;
+  --d-surface-muted: #A9B5B0;
+  --d-hero: linear-gradient(135deg, #1F2E2A, #2B4B42);
+  --st-new-fg: #9C4A28;   --st-new-bg: #F9E9E1;   --st-new-solid: #9C4A28;   --st-new-solid-fg: #FFFFFF;
+  --st-prep-fg: #8A5A00;  --st-prep-bg: #FCF0D4;  --st-prep-solid: #8A5A00;  --st-prep-solid-fg: #FFFFFF;
+  --st-ready-fg: #1F6B45; --st-ready-bg: #E4F3EA; --st-ready-solid: #1F6B45; --st-ready-solid-fg: #FFFFFF;
+  --st-late-fg: #B3261E;  --st-late-bg: #FCEBE9;  --st-late-solid: #B3261E;  --st-late-solid-fg: #FFFFFF;
 }
 .dash-dark {
-  --d-bg: #0D1512;
-  --d-card: #15211D;
-  --d-soft: #1E2D28;
-  --d-border: #263630;
-  --d-col: #101B17;
-  --d-hover: #26372F;
-  --d-hl: #1F3129;
-  --d-ink: #EAE5D8;
-  --d-pill: #2D4A40;
-  --d-accent-text: #EB8B63;
-  --d-muted: rgba(234, 229, 216, 0.65);
-  --d-grid: rgba(234, 229, 216, 0.08);
+  --d-bg: #141C1A;
+  --d-card: #1C2623;
+  --d-soft: #25322E;
+  --d-border: #2B3834;
+  --d-col: #101715;
+  --d-hover: #2C3B36;
+  --d-hl: #22332D;
+  --d-ink: #F4EFE3;
+  --d-muted-text: #A9B5B0;
+  --d-muted: #A9B5B0;
+  --d-grid: rgba(244, 239, 227, 0.08);
+  --d-pill: #33514A;
+  --d-primary: #E08A62;
+  --d-primary-hover: #EB9B76;
+  --d-primary-fg: #141C1A;
+  --d-primary-soft: #3A2118;
+  --d-accent-text: #E08A62;
+  --d-surface: #0F1513;
+  --d-surface-2: #1A2824;
+  --d-surface-ink: #F4EFE3;
+  --d-surface-muted: #A9B5B0;
+  --d-hero: linear-gradient(135deg, #0F1513, #1F2E2A);
+  --st-new-fg: #E08A62;   --st-new-bg: #3A2118;   --st-new-solid: #E08A62;   --st-new-solid-fg: #141C1A;
+  --st-prep-fg: #E5B34D;  --st-prep-bg: #35290E;  --st-prep-solid: #E5B34D;  --st-prep-solid-fg: #141C1A;
+  --st-ready-fg: #6CCB95; --st-ready-bg: #14301F; --st-ready-solid: #6CCB95; --st-ready-solid-fg: #141C1A;
+  --st-late-fg: #F2837B;  --st-late-bg: #3A1816;  --st-late-solid: #F2837B;  --st-late-solid-fg: #141C1A;
   color-scheme: dark;
 }
+body { font-variant-numeric: lining-nums tabular-nums; }
 
 /* Theme switch: the new theme grows as a circle over the old one (see lib/use-theme.ts). */
 ::view-transition-old(root),
@@ -205,4 +234,10 @@
 }
 @media (prefers-reduced-motion: reduce) {
   [class*="theme-icon"] { animation: none !important; }
+}
+
+/* A tile gently pulses once when its count changes (mobile Overview). */
+@keyframes soft-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(156, 74, 40, 0.45); }
+  100% { box-shadow: 0 0 0 14px rgba(156, 74, 40, 0); }
 }

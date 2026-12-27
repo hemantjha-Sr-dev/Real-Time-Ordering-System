@@ -7,6 +7,13 @@ datasource db {
   provider = "postgresql"
 }
 
+enum MemberRole {
+  owner
+  manager
+  kitchen
+  waiter
+}
+
 enum OrderStatus {
   new
   preparing
@@ -14,20 +21,49 @@ enum OrderStatus {
   served
 }
 
+model Restaurant {
+  id        String     @id @default(dbgenerated("(gen_random_uuid())::text"))
+  name      String
+  slug      String     @unique
+  createdAt DateTime   @default(now())
+  members   Member[]
+  menuItems MenuItem[]
+  tables    Table[]
+  orders    Order[]
+}
+
+/// One row per person per restaurant. userId is the Supabase auth user id.
+model Member {
+  id           String     @id @default(dbgenerated("(gen_random_uuid())::text"))
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  userId       String     @db.Uuid
+  role         MemberRole
+  createdAt    DateTime   @default(now())
+
+  @@unique([restaurantId, userId])
+  @@index([userId])
+}
+
 model MenuItem {
-  id          String      @id
-  category    String
-  name        String
-  description String
-  price       Int // in rupees
-  veg         Boolean
-  image       String
-  prepMinutes Int
-  spice       Int
-  isPopular   Boolean     @default(false)
-  available   Boolean     @default(true)
-  sortOrder   Int         @default(0)
-  orderItems  OrderItem[]
+  restaurantId String
+  restaurant   Restaurant  @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  id           String
+  category     String
+  name         String
+  description  String
+  price        Int // in rupees
+  veg          Boolean
+  image        String
+  prepMinutes  Int
+  spice        Int
+  isPopular    Boolean     @default(false)
+  available    Boolean     @default(true)
+  sortOrder    Int         @default(0)
+  orderItems   OrderItem[]
+
+  @@id([restaurantId, id])
+  @@index([restaurantId, category, sortOrder])
 }
 
 enum TableStatus {
@@ -36,39 +72,49 @@ enum TableStatus {
 }
 
 model Table {
-  id            Int         @id // the table number printed on the table
+  restaurantId  String
+  restaurant    Restaurant  @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  id            Int // the table number printed on the table, unique per restaurant
   token         String      @unique // random, unguessable; this is what the QR code contains
   status        TableStatus @default(free)
   occupiedSince DateTime? // when the current party placed its first order
   orders        Order[]
+
+  @@id([restaurantId, id])
 }
 
 model Order {
-  id        String      @id
-  requestId String?     @unique // makes a double-submitted order a single order
-  table     Int
-  tableRef  Table       @relation(fields: [table], references: [id])
-  ipHash    String? // hashed client IP, only used for rate limiting
-  note      String?
-  status    OrderStatus @default(new)
-  createdAt DateTime    @default(now())
-  items     OrderItem[]
+  id           String      @id
+  restaurantId String
+  restaurant   Restaurant  @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  requestId    String?     @unique // makes a double-submitted order a single order
+  table        Int
+  tableRef     Table       @relation(fields: [restaurantId, table], references: [restaurantId, id]) // same restaurant, enforced by the database
+  ipHash       String? // hashed client IP, only used for rate limiting
+  note         String?
+  status       OrderStatus @default(new)
+  createdAt    DateTime    @default(now())
+  items        OrderItem[]
 
-  @@index([createdAt])
-  @@index([status])
+  @@unique([restaurantId, id])
+  @@index([restaurantId, createdAt])
+  @@index([restaurantId, status])
   @@index([ipHash, createdAt])
-  @@index([table, createdAt])
+  @@index([restaurantId, table, createdAt])
 }
 
 model OrderItem {
-  id         Int      @id @default(autoincrement())
-  order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  orderId    String
-  menuItem   MenuItem @relation(fields: [menuItemId], references: [id])
-  menuItemId String
-  qty        Int
-  price      Int // unit price at the time of ordering, including chosen options
-  options    String[] @default([]) // chosen option ids (portion, spice, add-ons)
+  id           Int      @id @default(autoincrement())
+  restaurantId String
+  order        Order    @relation(fields: [restaurantId, orderId], references: [restaurantId, id], onDelete: Cascade)
+  orderId      String
+  menuItem     MenuItem @relation(fields: [restaurantId, menuItemId], references: [restaurantId, id])
+  menuItemId   String
+  name         String // dish name when ordered
+  qty          Int
+  price        Int // unit price when ordered, including chosen options
+  options      String[] @default([]) // chosen option ids (portion, spice, add-ons)
 
-  @@index([orderId])
+  @@index([restaurantId, orderId])
+  @@index([restaurantId, menuItemId])
 }

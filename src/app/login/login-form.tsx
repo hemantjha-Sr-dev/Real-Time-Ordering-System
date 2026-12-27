@@ -52,8 +52,8 @@ export function LoginForm({ mode = "login" }: { mode?: "login" | "signup" }) {
   }
 
   const field =
-    "login-field h-[52px] w-full rounded-[14px] border border-[#1B2F2A]/15 bg-white pl-12 pr-4 text-[15px] text-[#1B2F2A] outline-none placeholder:text-[#1B2F2A]/40 focus:border-transparent focus:ring-2 focus:ring-[#1B2F2A]";
-  const icon = "pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-[#1B2F2A]/50";
+    "login-field h-[52px] w-full rounded-[14px] border border-(--d-ink)/15 bg-white pl-12 pr-4 text-[15px] text-(--d-ink) outline-none placeholder:text-(--d-muted-text) focus:border-transparent focus:ring-2 focus:ring-(--d-ink)";
+  const icon = "pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-(--d-muted-text)";
   return (
     <form onSubmit={submit} className="mt-8 space-y-4">
       <label className="block text-sm font-semibold">
@@ -81,7 +81,7 @@ export function LoginForm({ mode = "login" }: { mode?: "login" | "signup" }) {
             type="button"
             onClick={() => setShow((v) => !v)}
             aria-label={show ? "Hide password" : "Show password"}
-            className="absolute right-2 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-[#1B2F2A]/55 hover:bg-[#F5EFE2]"
+            className="absolute right-2 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-(--d-muted-text) hover:bg-(--d-soft)"
           >
             {show ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
           </button>
@@ -90,7 +90,7 @@ export function LoginForm({ mode = "login" }: { mode?: "login" | "signup" }) {
       <Button
         type="submit"
         disabled={busy}
-        className="h-[52px] w-full rounded-[14px] bg-[#B5502A] text-base font-semibold text-white hover:bg-[#9d4423] disabled:opacity-70"
+        className="h-[52px] w-full rounded-[14px] bg-(--d-primary) text-base font-semibold text-(--d-primary-fg) hover:bg-(--d-primary-hover) disabled:opacity-70"
       >
         {busy ? (
           <>
@@ -102,14 +102,14 @@ export function LoginForm({ mode = "login" }: { mode?: "login" | "signup" }) {
         )}
       </Button>
       {error && (
-        <p role="alert" className="flex items-center gap-2 text-sm font-medium text-red-700">
+        <p role="alert" className="flex items-center gap-2 text-sm font-medium text-(--st-late-fg)">
           <CircleAlert className="size-4 shrink-0" />
           {error}
         </p>
       )}
-      <p className="pt-2 text-center text-sm text-[#1B2F2A]/65">
+      <p className="pt-2 text-center text-sm text-(--d-muted-text)">
         {signup ? "Already have an account?" : "No account yet?"}{" "}
-        <Link href={signup ? "/login" : "/signup"} className="font-semibold text-[#B5502A] hover:underline">
+        <Link href={signup ? "/login" : "/signup"} className="font-semibold text-(--d-accent-text) hover:underline">
           {signup ? "Sign in" : "Create one"}
         </Link>
       </p>

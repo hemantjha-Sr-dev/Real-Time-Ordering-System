@@ -225,10 +225,26 @@ const LAST_EVENT = "parosa:last-order";
 function rememberOrder(tableToken: string, id: string) {
   try {
     localStorage.setItem(lastKey(tableToken), id);
+    localStorage.setItem(`parosa:order-table:${id}`, tableToken); // the order API no longer sends the table token
     window.dispatchEvent(new Event(LAST_EVENT));
   } catch {
     /* storage blocked: the pill just will not show */
   }
+}
+
+/** The menu link of the table this phone placed order `id` at, or null. */
+export function useOrderMenuToken(id: string): string | null {
+  return useSyncExternalStore(
+    () => () => {},
+    () => {
+      try {
+        return localStorage.getItem(`parosa:order-table:${id}`);
+      } catch {
+        return null;
+      }
+    },
+    () => null,
+  );
 }
 
 /** Id of the order this phone placed most recently at this table, or null. */

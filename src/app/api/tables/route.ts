@@ -6,8 +6,9 @@ export type ApiTable = { id: number; token: string; status: "free" | "occupied";
 
 /** Staff only. The token is sent so staff can show a table's QR code. */
 export async function GET() {
-  if (!(await getStaff())) return NextResponse.json({ error: "Staff only" }, { status: 401 });
-  const rows = await db.table.findMany({ orderBy: { id: "asc" } });
+  const staff = await getStaff();
+  if (!staff) return NextResponse.json({ error: "Staff only" }, { status: 401 });
+  const rows = await db.table.findMany({ where: { restaurantId: staff.restaurantId }, orderBy: { id: "asc" } });
   const tables: ApiTable[] = rows.map((t) => ({
     id: t.id,
     token: t.token,
