@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { menuById, optionLabels } from "@/lib/menu";
 import { ThemeButton } from "@/components/theme-button";
 import { useTheme } from "@/lib/use-theme";
-import { useOrder, usePrepMinutes, type OrderStatus } from "@/lib/order-store";
+import { useOrder, useOrderMenuToken, usePrepMinutes, type OrderStatus } from "@/lib/order-store";
 import { useSyncExternalStore } from "react";
 import { billOf, inr, unitPriceOf } from "@/lib/pricing";
 
@@ -39,14 +39,15 @@ export function OrderStatusView({ orderId }: { orderId: string }) {
   const showEta = !!order && (order.status === "new" || order.status === "preparing") && minutesLeft !== null;
   const current = order ? steps.findIndex((s) => s.status === order.status) : -1;
   const served = order?.status === "served";
-  const menuHref = order?.tableToken ? `/m/${order.tableToken}` : "/";
+  const menuToken = useOrderMenuToken(order?.id ?? "");
+  const menuHref = menuToken ? `/m/${menuToken}` : "/";
 
   const { subtotal, gst, total } = billOf(order?.items ?? []);
 
   return (
     <div className="min-h-screen bg-(--d-bg) text-(--d-ink)">
       <div className="mx-auto min-h-screen w-full max-w-[430px] pb-10">
-        <header className="flex h-16 items-center justify-between rounded-b-[24px] bg-[#1B2F2A] pl-2 pr-5 text-[#F5EFE2]">
+        <header className="flex h-16 items-center justify-between rounded-b-[24px] bg-(--d-surface) pl-2 pr-5 text-(--d-surface-ink)">
           <div className="flex items-center gap-1">
             {order && (
               <Link
@@ -63,7 +64,7 @@ export function OrderStatusView({ orderId }: { orderId: string }) {
           </div>
           <div className="flex items-center gap-2">
             {order && (
-              <span className="rounded-full bg-[#B5502A] px-3 py-1 text-xs font-semibold text-white">
+              <span className="rounded-full bg-(--d-primary) px-3 py-1 text-xs font-semibold text-(--d-primary-fg)">
                 {steps[current]?.label}
               </span>
             )}
@@ -81,16 +82,16 @@ export function OrderStatusView({ orderId }: { orderId: string }) {
         ) : (
           <div className="space-y-4 px-4 pt-5">
             {/* Status hero */}
-            <section className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#1B2F2A] to-[#2B4B42] p-5 text-[#F5EFE2] shadow-[0_8px_24px_rgba(27,47,42,0.22)]">
-              <div aria-hidden className="absolute -right-12 -top-12 size-44 rounded-full bg-[#B5502A]/25 blur-3xl" />
+            <section className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-(--d-surface) to-(--d-surface-2) p-5 text-(--d-surface-ink) shadow-[0_8px_24px_rgba(27,47,42,0.22)]">
+              <div aria-hidden className="absolute -right-12 -top-12 size-44 rounded-full bg-(--d-primary)/25 blur-3xl" />
               <div className="relative flex items-center justify-between text-xs">
                 <span className="rounded-full bg-white/10 px-3 py-1 font-semibold">Table {order.table}</span>
-                <span className="text-[#F5EFE2]/70">Placed at {order.time}</span>
+                <span className="text-(--d-surface-muted)">Placed at {order.time}</span>
               </div>
 
               <div className="relative mt-5 flex items-center gap-4">
-                <span className="relative flex size-16 shrink-0 items-center justify-center rounded-2xl bg-[#B5502A] text-white shadow-lg">
-                  {!served && <span aria-hidden className="absolute inset-0 animate-ping rounded-2xl bg-[#B5502A]/40 [animation-duration:2.2s] motion-reduce:animate-none" />}
+                <span className="relative flex size-16 shrink-0 items-center justify-center rounded-2xl bg-(--d-primary) text-(--d-primary-fg) shadow-lg">
+                  {!served && <span aria-hidden className="absolute inset-0 animate-ping rounded-2xl bg-(--d-primary)/40 [animation-duration:2.2s] motion-reduce:animate-none" />}
                   {(() => {
                     const Hero = steps[current]?.icon ?? ClipboardCheck;
                     return <Hero className="relative size-8" />;
@@ -98,27 +99,27 @@ export function OrderStatusView({ orderId }: { orderId: string }) {
                 </span>
                 <div className="min-w-0">
                   <h2 className="font-heading text-2xl font-bold leading-tight">{steps[current]?.title}</h2>
-                  <p className="mt-0.5 text-sm text-[#F5EFE2]/75">{steps[current]?.hint}</p>
+                  <p className="mt-0.5 text-sm text-(--d-surface-ink)/75">{steps[current]?.hint}</p>
                 </div>
               </div>
 
               {showEta && (
                 <div className="relative mt-5 rounded-2xl bg-black/20 p-4">
                   <div className="flex items-end justify-between">
-                    <p className="flex items-center gap-1.5 text-xs font-medium text-[#F5EFE2]/75">
+                    <p className="flex items-center gap-1.5 text-xs font-medium text-(--d-surface-ink)/75">
                       <Clock className="size-3.5" />
                       {minutesLeft! > 0 ? "Ready in about" : "Almost ready"}
                     </p>
                     {minutesLeft! > 0 && (
                       <p className="text-3xl font-bold leading-none tabular-nums">
                         {minutesLeft}
-                        <span className="ml-1 text-sm font-semibold text-[#F5EFE2]/75">min</span>
+                        <span className="ml-1 text-sm font-semibold text-(--d-surface-ink)/75">min</span>
                       </p>
                     )}
                   </div>
                   <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/15">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-[#E8845A] to-[#B5502A] transition-[width] duration-700 motion-reduce:transition-none"
+                      className="h-full rounded-full bg-gradient-to-r from-(--d-accent-text) to-(--d-primary) transition-[width] duration-700 motion-reduce:transition-none"
                       style={{ width: `${Math.round(progress * 100)}%` }}
                     />
                   </div>
@@ -129,7 +130,7 @@ export function OrderStatusView({ orderId }: { orderId: string }) {
                 <span aria-hidden className="absolute left-[12.5%] right-[12.5%] top-[18px] h-0.5 rounded-full bg-white/15" />
                 <span
                   aria-hidden
-                  className="absolute left-[12.5%] top-[18px] h-0.5 rounded-full bg-[#F5EFE2] transition-[width] duration-500 motion-reduce:transition-none"
+                  className="absolute left-[12.5%] top-[18px] h-0.5 rounded-full bg-(--d-soft) transition-[width] duration-500 motion-reduce:transition-none"
                   style={{ width: `${(served ? 3 : current) * (75 / 3)}%` }}
                 />
                 {steps.map((step, i) => {
@@ -140,12 +141,12 @@ export function OrderStatusView({ orderId }: { orderId: string }) {
                     <li key={step.status} className="relative flex flex-col items-center text-center">
                       <span
                         className={`flex size-9 items-center justify-center rounded-full transition-colors duration-300 motion-reduce:transition-none ${
-                          done ? "bg-[#F5EFE2] text-[#1B2F2A]" : active ? "bg-[#B5502A] text-white ring-4 ring-[#B5502A]/30" : "bg-[#2B4B42] text-[#F5EFE2]/50 ring-1 ring-white/10"
+                          done ? "bg-(--d-soft) text-(--d-ink)" : active ? "bg-(--d-primary) text-(--d-primary-fg) ring-4 ring-(--d-primary)/30" : "bg-(--d-surface-2) text-(--d-surface-muted) ring-1 ring-white/10"
                         }`}
                       >
                         {done ? <Check className="size-4" strokeWidth={3} /> : <Icon className="size-4" />}
                       </span>
-                      <span className={`mt-2 text-[11px] font-semibold ${done || active ? "" : "text-[#F5EFE2]/50"}`}>{step.label}</span>
+                      <span className={`mt-2 text-[11px] font-semibold ${done || active ? "" : "text-(--d-surface-muted)"}`}>{step.label}</span>
                     </li>
                   );
                 })}
@@ -156,7 +157,7 @@ export function OrderStatusView({ orderId }: { orderId: string }) {
             <section className="relative rounded-[28px] bg-(--d-card) p-5 shadow-[0_1px_2px_rgba(27,47,42,0.05)]">
               <div className="flex items-baseline justify-between">
                 <h2 className="font-heading text-lg font-bold">Your items</h2>
-                <span className="text-xs font-medium text-(--d-ink)/60">{qtyTotal} {qtyTotal === 1 ? "item" : "items"}</span>
+                <span className="text-xs font-medium text-(--d-muted-text)">{qtyTotal} {qtyTotal === 1 ? "item" : "items"}</span>
               </div>
               <ul className="mt-4 space-y-3.5">
                 {order.items.map((i, n) => {
@@ -168,7 +169,7 @@ export function OrderStatusView({ orderId }: { orderId: string }) {
                       <FoodPhoto item={item} className="size-14 rounded-2xl" letterClass="text-lg" />
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-semibold">{item.name}</p>
-                        {extras.length > 0 && <p className="mt-0.5 truncate text-xs text-(--d-ink)/60">{extras.join(" · ")}</p>}
+                        {extras.length > 0 && <p className="mt-0.5 truncate text-xs text-(--d-muted-text)">{extras.join(" · ")}</p>}
                         <p className="mt-1 inline-block rounded-md bg-(--d-soft) px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-(--d-accent-text)">{i.qty}×</p>
                       </div>
                       <p className="text-sm font-semibold tabular-nums">{inr(unitPriceOf(i) * i.qty)}</p>
@@ -201,7 +202,7 @@ export function OrderStatusView({ orderId }: { orderId: string }) {
 
             <Link
               href={menuHref}
-              className="flex h-14 w-full items-center justify-center rounded-full bg-[#B5502A] text-base font-semibold text-white shadow-md transition-all duration-200 hover:bg-[#9d4423] active:scale-[0.98] motion-reduce:transition-none"
+              className="flex h-14 w-full items-center justify-center rounded-full bg-(--d-primary) text-base font-semibold text-(--d-primary-fg) shadow-md transition-all duration-200 hover:bg-(--d-primary-hover) active:scale-[0.98] motion-reduce:transition-none"
             >
               Order more
             </Link>

@@ -9,6 +9,8 @@ const db = new PrismaClient({
 });
 
 async function main() {
+  const restaurantId = "default";
+  await db.restaurant.upsert({ where: { id: restaurantId }, update: {}, create: { id: restaurantId, name: "Parosa", slug: "parosa" } });
   for (const [i, m] of menu.entries()) {
     const data = {
       category: m.category,
@@ -22,7 +24,7 @@ async function main() {
       isPopular: !!m.isPopular,
       sortOrder: i,
     };
-    await db.menuItem.upsert({ where: { id: m.id }, update: data, create: { id: m.id, ...data } });
+    await db.menuItem.upsert({ where: { restaurantId_id: { restaurantId, id: m.id } }, update: data, create: { restaurantId, id: m.id, ...data } });
   }
   console.log(`Seeded ${menu.length} menu items`);
 
@@ -30,7 +32,7 @@ async function main() {
   const TABLE_COUNT = 12;
   for (let n = 1; n <= TABLE_COUNT; n++) {
     const token = `t-${randomBytes(6).toString("base64url").toLowerCase().replace(/[^a-z0-9]/g, "x")}`;
-    await db.table.upsert({ where: { id: n }, update: {}, create: { id: n, token } });
+    await db.table.upsert({ where: { restaurantId_id: { restaurantId, id: n } }, update: {}, create: { restaurantId, id: n, token } });
   }
   console.log(`Tables ready: 1..${TABLE_COUNT}`);
 }

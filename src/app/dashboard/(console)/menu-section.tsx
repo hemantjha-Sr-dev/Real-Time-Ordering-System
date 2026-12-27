@@ -47,7 +47,7 @@ function PrepTime({ id, minutes }: { id: string; minutes: number }) {
           if (draft !== null) save(draft);
         }}
         onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-        className="h-7 w-9 rounded-lg border border-(--d-border) bg-(--d-card) text-center text-sm font-semibold tabular-nums text-(--d-ink) outline-none focus:border-[#B5502A]"
+        className="h-7 w-9 rounded-lg border border-(--d-border) bg-(--d-card) text-center text-sm font-semibold tabular-nums text-(--d-ink) outline-none focus:border-(--d-primary)"
       />
       <button type="button" aria-label="One minute more" onClick={() => step(1)} className={btn}><Plus className="size-3.5" /></button>
     </span>
@@ -69,7 +69,7 @@ export function MenuSection() {
               key={c}
               onClick={() => setFilter(c)}
               className={`h-10 shrink-0 rounded-full px-5 text-sm font-semibold ${
-                filter === c ? "bg-(--d-pill) text-[#F5EFE2]" : "bg-(--d-card) text-(--d-ink)/75 hover:bg-(--d-hover)"
+                filter === c ? "bg-(--d-pill) text-(--d-surface-ink)" : "bg-(--d-card) text-(--d-ink)/75 hover:bg-(--d-hover)"
               }`}
             >
               {c} <span className="ml-1 opacity-60">{n}</span>
@@ -89,15 +89,15 @@ export function MenuSection() {
                 </span>
                 <h2 className="text-[15px] font-bold leading-tight">{item.name}</h2>
               </div>
-              <p className="mt-1 line-clamp-2 min-h-8 text-xs leading-4 text-(--d-ink)/65">{item.description}</p>
+              <p className="mt-1 line-clamp-2 min-h-8 text-xs leading-4 text-(--d-muted-text)">{item.description}</p>
               <div className="mt-3 border-t border-(--d-ink)/10 pt-3 text-sm">
                 <div className="flex items-center justify-between">
                   <span className="font-bold">{inr(item.price)}</span>
                   <span className="flex items-center text-(--d-accent-text)" aria-label={`Spice ${item.spice} of 3`}>
-                    {item.spice === 0 ? <span className="text-xs text-(--d-ink)/45">Mild</span> : Array.from({ length: item.spice }, (_, i) => <Flame key={i} className="size-3.5" />)}
+                    {item.spice === 0 ? <span className="text-xs text-(--d-muted-text)">Mild</span> : Array.from({ length: item.spice }, (_, i) => <Flame key={i} className="size-3.5" />)}
                   </span>
                 </div>
-                <div className="mt-2.5 flex items-center justify-between rounded-xl bg-(--d-soft) px-2.5 py-1.5 text-xs text-(--d-ink)/70">
+                <div className="mt-2.5 flex items-center justify-between rounded-xl bg-(--d-soft) px-2.5 py-1.5 text-xs text-(--d-muted-text)">
                   <span className="flex items-center gap-1.5 whitespace-nowrap font-medium"><Clock className="size-3.5 shrink-0" />Serve (min)</span>
                   <PrepTime id={item.id} minutes={minutesOf(item)} />
                 </div>

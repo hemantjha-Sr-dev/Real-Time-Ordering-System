@@ -207,11 +207,11 @@ export function QrCentre({ tables: loaded }: { tables: Table[] | null }) {
       <QrGuide />
       <header className="qr-hide mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-heading text-3xl font-bold">Table QR codes</h1>
-          <p className="mt-1 text-sm text-(--d-ink)/65">Each code opens the menu for one table. Print them and place one on every table.</p>
+          <h1 className="font-heading text-3xl font-semibold">Table QR codes</h1>
+          <p className="mt-1 text-sm text-(--d-muted-text)">Each code opens the menu for one table. Print them and place one on every table.</p>
         </div>
         <div className="flex gap-3">
-          <button onClick={() => print(null)} className="flex h-11 items-center gap-2 rounded-full bg-[#B5502A] px-6 text-sm font-semibold text-white hover:bg-[#9d4423]">
+          <button onClick={() => print(null)} className="flex h-11 items-center gap-2 rounded-full bg-(--d-primary) px-6 text-sm font-semibold text-(--d-primary-fg) hover:bg-(--d-primary-hover)">
             <Printer className="size-4" />
             Print all
           </button>
@@ -231,7 +231,7 @@ export function QrCentre({ tables: loaded }: { tables: Table[] | null }) {
               <option key={t.id} value={t.id}>Table {t.id}</option>
             ))}
           </select>
-          <ChevronDown aria-hidden className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-(--d-ink)/70" />
+          <ChevronDown aria-hidden className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-(--d-muted-text)" />
         </div>
         <button onClick={copy} disabled={!picked || !base} className={tool}><Copy className="size-4" />Copy link</button>
         <button onClick={download} disabled={!picked || !base} className={tool}><Download className="size-4" />Download PNG</button>

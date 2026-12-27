@@ -42,7 +42,7 @@ export function Toaster() {
     () => items,
   );
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-4 z-50 flex flex-col items-center gap-2" aria-live="polite">
+    <div suppressHydrationWarning className="pointer-events-none fixed inset-x-0 top-4 z-50 flex flex-col items-center gap-2" aria-live="polite">
       {list.map((t) => (
         <div
           key={t.id}
@@ -51,18 +51,18 @@ export function Toaster() {
         >
           <div className="flex items-start gap-3 p-4 pr-3">
             {t.tone === "error" ? (
-              <CircleAlert className="mt-0.5 size-5 shrink-0 text-red-600" />
+              <CircleAlert className="mt-0.5 size-5 shrink-0 text-(--st-late-fg)" />
             ) : (
-              <CircleCheck className="mt-0.5 size-5 shrink-0 text-emerald-600" />
+              <CircleCheck className="mt-0.5 size-5 shrink-0 text-(--st-ready-fg)" />
             )}
             <p className="flex-1 text-sm font-medium text-(--d-ink)">{t.message}</p>
-            <button onClick={() => dismiss(t.id)} aria-label="Dismiss" className="rounded-full p-1 text-(--d-ink)/50 hover:bg-(--d-soft)">
+            <button onClick={() => dismiss(t.id)} aria-label="Dismiss" className="rounded-full p-1 text-(--d-muted-text) hover:bg-(--d-soft)">
               <X className="size-4" />
             </button>
           </div>
           {t.confirm && (
             <div className="flex justify-end gap-2 px-4 pb-3">
-              <button onClick={() => dismiss(t.id)} className="h-8 rounded-full px-4 text-sm font-medium text-(--d-ink)/70 hover:bg-(--d-soft)">
+              <button onClick={() => dismiss(t.id)} className="h-8 rounded-full px-4 text-sm font-medium text-(--d-muted-text) hover:bg-(--d-soft)">
                 Cancel
               </button>
               <button
@@ -70,14 +70,14 @@ export function Toaster() {
                   dismiss(t.id);
                   t.confirm!.onConfirm();
                 }}
-                className="h-8 rounded-full bg-[#B5502A] px-4 text-sm font-semibold text-white hover:bg-[#9d4423]"
+                className="h-8 rounded-full bg-(--d-primary) px-4 text-sm font-semibold text-(--d-primary-fg) hover:bg-(--d-primary-hover)"
               >
                 {t.confirm.label}
               </button>
             </div>
           )}
           <div
-            className={`h-1 origin-left ${t.tone === "error" ? "bg-red-500" : "bg-[#B5502A]"}`}
+            className={`h-1 origin-left ${t.tone === "error" ? "bg-(--st-late-fg)" : "bg-(--d-primary)"}`}
             style={{ animation: `toast-progress ${t.ms}ms linear forwards` }}
           />
         </div>

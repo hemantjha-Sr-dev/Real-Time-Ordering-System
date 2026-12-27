@@ -34,9 +34,9 @@ export function toApi(o: OrderRow, tableToken?: string): ApiOrder {
 }
 
 /** Orders from the last 48 hours (today and yesterday, for the dashboard's comparison), oldest first. */
-export async function listOrders(): Promise<ApiOrder[]> {
+export async function listOrders(restaurantId: string): Promise<ApiOrder[]> {
   const rows = await db.order.findMany({
-    where: { createdAt: { gte: new Date(Date.now() - 48 * 3600_000) } },
+    where: { restaurantId, createdAt: { gte: new Date(Date.now() - 48 * 3600_000) } },
     include: { items: true },
     orderBy: { createdAt: "asc" },
   });
@@ -45,7 +45,7 @@ export async function listOrders(): Promise<ApiOrder[]> {
 
 export const getOrder = async (id: string) => {
   const o = await db.order.findUnique({ where: { id }, include: { items: true, tableRef: true } });
-  return o ? toApi(o, o.tableRef.token) : null;
+  return o ? toApi(o) : null; // never send the table token: it would let anyone with the order id order for that table
 };
 
 /**

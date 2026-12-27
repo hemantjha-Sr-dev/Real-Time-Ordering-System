@@ -1,6 +1,9 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { db } from "@/lib/db";
 import { isStaffEmail } from "@/lib/staff";
+
+export type Role = "owner" | "manager" | "kitchen" | "waiter";
 
 export async function supabaseServer() {
   const store = await cookies();
@@ -18,9 +21,27 @@ export async function supabaseServer() {
   });
 }
 
-/** The signed-in staff member, or null. Verified with Supabase, not just read from the cookie. */
-export async function getStaff() {
+/**
+ * The signed-in staff member with their restaurant and role, or null. The user is verified with
+ * Supabase, the restaurant and role come from the members table: never from the request.
+ * Pass `roles` to allow only those roles.
+ */
+export async function getStaff(roles?: Role[]) {
   const sb = await supabaseServer();
   const { data } = await sb.auth.getUser();
-  return isStaffEmail(data.user?.email) ? data.user : null;
+  const user = data.user;
+  if (!user || !isStaffEmail(user.email)) return null;
+  let member = await db.member.findFirst({ where: { userId: user.id }, orderBy: { createdAt: "asc" } });
+  if (!member) {
+    // Demo mode: anyone who signs up joins the oldest restaurant as a manager.
+    const restaurant = await db.restaurant.findFirst({ orderBy: { createdAt: "asc" } });
+    if (!restaurant) return null;
+    member = await db.member.upsert({
+      where: { restaurantId_userId: { restaurantId: restaurant.id, userId: user.id } },
+      update: {},
+      create: { restaurantId: restaurant.id, userId: user.id, role: "manager" },
+    });
+  }
+  if (!member || (roles && !roles.includes(member.role))) return null;
+  return { user, restaurantId: member.restaurantId, role: member.role };
 }

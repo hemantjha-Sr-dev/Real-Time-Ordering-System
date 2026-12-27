@@ -39,14 +39,14 @@ function QtyControl({ name, qty, onAdd, onRemove }: { name: string; qty: number;
       <button
         aria-label={`Add ${name}`}
         onClick={onAdd}
-        className={`flex size-11 items-center justify-center rounded-full bg-[#B5502A] text-white shadow-md ${press}`}
+        className={`flex size-11 items-center justify-center rounded-full bg-(--d-primary) text-(--d-primary-fg) shadow-md ${press}`}
       >
         <Plus className="size-5" />
       </button>
     );
   }
   return (
-    <div className="flex h-10 items-center rounded-full bg-[#B5502A] text-white shadow-md">
+    <div className="flex h-10 items-center rounded-full bg-(--d-primary) text-(--d-primary-fg) shadow-md">
       <button aria-label={`Remove one ${name}`} onClick={onRemove} className={`flex size-10 items-center justify-center rounded-full ${press}`}>
         <Minus className="size-4" />
       </button>
@@ -80,7 +80,7 @@ function HeroCover() {
   }, []);
   return (
     <>
-      <div className="absolute inset-0 bg-gradient-to-br from-[#1B2F2A] to-[#33564c]" />
+      <div className="absolute inset-0 bg-gradient-to-br from-(--d-surface) to-(--d-surface-2)" />
       {!failed && (
         // eslint-disable-next-line @next/next/no-img-element
         <img ref={ref} src="/menu/cover.svg" alt="" onError={() => setFailed(true)} className="absolute inset-0 size-full object-cover" />
@@ -120,11 +120,11 @@ function TrackPill({ id, lifted }: { id: string; lifted: boolean }) {
     >
       <span className="flex items-center gap-2.5 text-sm">
         <span className="relative flex size-2.5">
-          <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#B5502A] opacity-60 motion-reduce:animate-none" />
-          <span className="relative inline-flex size-2.5 rounded-full bg-[#B5502A]" />
+          <span className="absolute inline-flex size-full animate-ping rounded-full bg-(--d-primary) opacity-60 motion-reduce:animate-none" />
+          <span className="relative inline-flex size-2.5 rounded-full bg-(--d-primary)" />
         </span>
         <span className="font-semibold">Your order</span>
-        <span className="text-(--d-ink)/65">· {trackText[order.status]}</span>
+        <span className="text-(--d-muted-text)">· {trackText[order.status]}</span>
       </span>
       <span className="text-sm font-semibold text-(--d-accent-text)">Track →</span>
     </Link>
@@ -148,11 +148,11 @@ function ItemCard({ item, qty, minutes, onOpen, onAdd, onRemove }: { item: MenuI
             <button
               aria-label={`Choose options for ${item.name}`}
               onClick={onOpen}
-              className={`relative flex size-11 items-center justify-center rounded-full bg-[#B5502A] text-white shadow-md ${press}`}
+              className={`relative flex size-11 items-center justify-center rounded-full bg-(--d-primary) text-(--d-primary-fg) shadow-md ${press}`}
             >
               <Plus className="size-5" />
               {qty > 0 && (
-                <span className="absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-[#1B2F2A] text-[11px] font-bold tabular-nums">
+                <span className="absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-(--d-surface) text-[11px] font-bold tabular-nums">
                   {qty}
                 </span>
               )}
@@ -167,7 +167,7 @@ function ItemCard({ item, qty, minutes, onOpen, onAdd, onRemove }: { item: MenuI
           <span className="mt-0.5"><VegMark veg={item.veg} /></span>
           <span className="text-[15px] font-bold leading-tight">{item.name}</span>
         </span>
-        <span className="mt-1 flex items-center gap-2 text-[11px] font-medium text-(--d-ink)/60">
+        <span className="mt-1 flex items-center gap-2 text-[11px] font-medium text-(--d-muted-text)">
           <span className="flex items-center gap-1">
             <Clock className="size-3" />
             {minutes} min
@@ -334,7 +334,7 @@ export function MenuView({ table, tableToken }: { table: number; tableToken: str
     <div className="min-h-screen bg-(--d-bg) text-(--d-ink)">
       <div className="relative mx-auto min-h-screen w-full max-w-[430px] pb-32">
         {/* Hero */}
-        <header className="relative h-[180px] overflow-hidden rounded-b-[24px] bg-[#1B2F2A] text-white">
+        <header className="relative h-[180px] overflow-hidden rounded-b-[24px] bg-(--d-surface) text-white">
           <HeroCover />
           <ThemeButton
             dark={dark}
@@ -364,7 +364,7 @@ export function MenuView({ table, tableToken }: { table: number; tableToken: str
         <div
           inert={!slim}
           aria-hidden={!slim}
-          className={`fixed inset-x-0 top-0 z-30 mx-auto flex h-16 w-full max-w-[430px] items-center justify-between rounded-b-[24px] bg-[#1B2F2A] pl-5 pr-3 text-[#F5EFE2] shadow-md transition-transform duration-200 motion-reduce:transition-none ${
+          className={`fixed inset-x-0 top-0 z-30 mx-auto flex h-16 w-full max-w-[430px] items-center justify-between rounded-b-[24px] bg-(--d-surface) pl-5 pr-3 text-(--d-surface-ink) shadow-md transition-transform duration-200 motion-reduce:transition-none ${
             slim ? "translate-y-0" : "-translate-y-full"
           }`}
         >
@@ -397,7 +397,7 @@ export function MenuView({ table, tableToken }: { table: number; tableToken: str
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search dishes"
               aria-label="Search dishes"
-              className="mb-3 h-11 w-full rounded-full border border-(--d-ink)/15 bg-(--d-card) px-5 text-sm outline-none focus:border-[#B5502A]"
+              className="mb-3 h-11 w-full rounded-full border border-(--d-ink)/15 bg-(--d-card) px-5 text-sm outline-none focus:border-(--d-primary)"
             />
           )}
           <div role="tablist" aria-label="Filters and categories" className="flex gap-2 overflow-x-auto [scrollbar-width:none]">
@@ -419,7 +419,7 @@ export function MenuView({ table, tableToken }: { table: number; tableToken: str
                 aria-selected={shownActive === c}
                 onClick={() => goTo(c)}
                 className={`h-11 shrink-0 rounded-full px-5 text-sm font-semibold ${press} ${
-                  shownActive === c ? "bg-(--d-pill) text-[#F5EFE2]" : "bg-(--d-hover) text-(--d-ink)/75"
+                  shownActive === c ? "bg-(--d-pill) text-(--d-surface-ink)" : "bg-(--d-hover) text-(--d-ink)/75"
                 }`}
               >
                 {c}
@@ -455,12 +455,12 @@ export function MenuView({ table, tableToken }: { table: number; tableToken: str
         ))}
 
         {sections.length === 0 && (
-          <p className="px-6 pt-16 text-center text-sm text-(--d-ink)/65">
+          <p className="px-6 pt-16 text-center text-sm text-(--d-muted-text)">
             Nothing matches{q ? ` “${query.trim()}”` : ""}{vegOnly ? " in veg" : ""}. Try another search.
           </p>
         )}
 
-        <p className="px-4 pb-2 pt-10 text-center text-xs text-(--d-ink)/45">Powered by Parosa</p>
+        <p className="px-4 pb-2 pt-10 text-center text-xs text-(--d-muted-text)">Powered by Parosa</p>
 
         {lastOrderId && <TrackPill id={lastOrderId} lifted={count > 0} />}
 
@@ -474,12 +474,12 @@ export function MenuView({ table, tableToken }: { table: number; tableToken: str
         >
           <button
             onClick={() => setCartOpen(true)}
-            className={`flex h-16 w-full items-center justify-between rounded-[28px] bg-[#1B2F2A] pl-6 pr-3 text-[#F5EFE2] shadow-xl ${press}`}
+            className={`flex h-16 w-full items-center justify-between rounded-[28px] bg-(--d-surface) pl-6 pr-3 text-(--d-surface-ink) shadow-xl ${press}`}
           >
             <span className="text-[15px] font-semibold">
               {count} {count === 1 ? "item" : "items"} · {inr(subtotal)}
             </span>
-            <span className="flex h-11 items-center rounded-full bg-[#B5502A] px-6 text-sm font-semibold text-white">
+            <span className="flex h-11 items-center rounded-full bg-(--d-primary) px-6 text-sm font-semibold text-(--d-primary-fg)">
               View order
             </span>
           </button>
@@ -503,10 +503,10 @@ export function MenuView({ table, tableToken }: { table: number; tableToken: str
                       <VegMark veg={detail.veg} />
                       <SheetTitle className="text-xl font-bold">{detail.name}</SheetTitle>
                     </div>
-                    <SheetDescription className="text-sm leading-relaxed text-(--d-ink)/70">
+                    <SheetDescription className="text-sm leading-relaxed text-(--d-muted-text)">
                       {detail.description}
                     </SheetDescription>
-                    <p className="flex items-center gap-3 text-lg font-bold">{inr(detail.price)}<span className="flex items-center gap-1 text-sm font-normal text-(--d-ink)/65"><Clock className="size-3.5" />{minutesOf(detail)} min</span></p>
+                    <p className="flex items-center gap-3 text-lg font-bold">{inr(detail.price)}<span className="flex items-center gap-1 text-sm font-normal text-(--d-muted-text)"><Clock className="size-3.5" />{minutesOf(detail)} min</span></p>
                   </SheetHeader>
 
                   {(detail.options ?? []).map((g) => (
@@ -514,7 +514,7 @@ export function MenuView({ table, tableToken }: { table: number; tableToken: str
                       <legend className="sr-only">{g.label}</legend>
                       <div className="mb-1 flex items-center justify-between">
                         <p className="text-sm font-bold">{g.label}</p>
-                        <span className="text-xs text-(--d-ink)/55">{g.multi ? "Optional" : "Choose 1"}</span>
+                        <span className="text-xs text-(--d-muted-text)">{g.multi ? "Optional" : "Choose 1"}</span>
                       </div>
                       {g.choices.map((c) => {
                         const on = (choices[g.id] ?? []).includes(c.id);
@@ -530,11 +530,11 @@ export function MenuView({ table, tableToken }: { table: number; tableToken: str
                                   [g.id]: g.multi ? (on ? cur[g.id].filter((x) => x !== c.id) : [...(cur[g.id] ?? []), c.id]) : [c.id],
                                 }))
                               }
-                              className="size-5 accent-[#B5502A]"
+                              className="size-5 accent-(--d-primary)"
                             />
                             <span className="flex-1">{c.label}</span>
                             {c.price !== 0 && (
-                              <span className="text-(--d-ink)/65">{c.price > 0 ? "+" : "−"}{inr(Math.abs(c.price))}</span>
+                              <span className="text-(--d-muted-text)">{c.price > 0 ? "+" : "−"}{inr(Math.abs(c.price))}</span>
                             )}
                           </label>
                         );
@@ -568,7 +568,7 @@ export function MenuView({ table, tableToken }: { table: number; tableToken: str
                       addLine(detail.id, chosenIds, detailQty);
                       setDetailOpen(false);
                     }}
-                    className="h-14 flex-1 rounded-full bg-[#B5502A] text-base font-semibold text-white hover:bg-[#9d4423]"
+                    className="h-14 flex-1 rounded-full bg-(--d-primary) text-base font-semibold text-(--d-primary-fg) hover:bg-(--d-primary-hover)"
                   >
                     Add to order · {inr(detailUnit * detailQty)}
                   </Button>
@@ -586,17 +586,17 @@ export function MenuView({ table, tableToken }: { table: number; tableToken: str
           >
             <SheetHeader className="px-6 pb-3 pt-6">
               <SheetTitle className="font-heading text-2xl font-bold">Your cart</SheetTitle>
-              <SheetDescription className="text-(--d-ink)/65">Parosa · Table {table}</SheetDescription>
+              <SheetDescription className="text-(--d-muted-text)">Parosa · Table {table}</SheetDescription>
             </SheetHeader>
 
             <div className="flex-1 space-y-3 overflow-y-auto px-4 pb-4">
               {cartLines.length === 0 ? (
                 <div className="flex flex-col items-center py-8 text-center">
                   <p className="text-lg font-semibold">Your cart is empty</p>
-                  <p className="mt-1 text-sm text-(--d-ink)/65">Add something tasty from the menu.</p>
+                  <p className="mt-1 text-sm text-(--d-muted-text)">Add something tasty from the menu.</p>
                   <Button
                     onClick={() => setCartOpen(false)}
-                    className="mt-5 h-11 rounded-full bg-[#B5502A] px-8 text-sm font-semibold text-white hover:bg-[#9d4423]"
+                    className="mt-5 h-11 rounded-full bg-(--d-primary) px-8 text-sm font-semibold text-(--d-primary-fg) hover:bg-(--d-primary-hover)"
                   >
                     Browse menu
                   </Button>
@@ -611,8 +611,8 @@ export function MenuView({ table, tableToken }: { table: number; tableToken: str
                         <li key={line.key} className="flex items-center justify-between gap-3 rounded-3xl bg-(--d-card) p-3 pl-4">
                           <div className="min-w-0">
                             <p className="truncate text-[15px] font-semibold">{item.name}</p>
-                            {extras.length > 0 && <p className="text-xs leading-4 text-(--d-ink)/60">{extras.join(" · ")}</p>}
-                            <p className="text-sm text-(--d-ink)/65">{inr(unitPriceOf(line) * line.qty)}</p>
+                            {extras.length > 0 && <p className="text-xs leading-4 text-(--d-muted-text)">{extras.join(" · ")}</p>}
+                            <p className="text-sm text-(--d-muted-text)">{inr(unitPriceOf(line) * line.qty)}</p>
                           </div>
                           <QtyControl name={item.name} qty={line.qty} onAdd={() => change(line.key, 1)} onRemove={() => change(line.key, -1)} />
                         </li>
@@ -632,7 +632,7 @@ export function MenuView({ table, tableToken }: { table: number; tableToken: str
                       placeholder="Less spicy, no onions…"
                       className="mt-2 min-h-20 resize-none rounded-2xl border-(--d-ink)/15 bg-(--d-soft)/50"
                     />
-                    <p className="mt-1 text-right text-xs text-(--d-ink)/55">
+                    <p className="mt-1 text-right text-xs text-(--d-muted-text)">
                       {note.length}/{NOTE_MAX}
                     </p>
                   </div>
@@ -649,9 +649,9 @@ export function MenuView({ table, tableToken }: { table: number; tableToken: str
             </div>
 
             <div className="p-4 pt-2">
-              {error && <p role="alert" className="mb-2 text-center text-sm font-medium text-red-700 dash-dark:text-red-300">{error}</p>}
+              {error && <p role="alert" className="mb-2 text-center text-sm font-medium text-(--st-late-fg)">{error}</p>}
               {cartLines.length > 0 && (
-                <p className="mb-2 flex items-center justify-center gap-1.5 text-center text-sm text-(--d-ink)/70">
+                <p className="mb-2 flex items-center justify-center gap-1.5 text-center text-sm text-(--d-muted-text)">
                   <Clock className="size-4" />
                   Ready in about <span className="font-semibold text-(--d-ink)">{cartMinutes} min</span>
                 </p>
@@ -659,7 +659,7 @@ export function MenuView({ table, tableToken }: { table: number; tableToken: str
               <Button
                 onClick={submit}
                 disabled={cartLines.length === 0 || submitting}
-                className="h-14 w-full rounded-full bg-[#B5502A] text-lg font-semibold text-white hover:bg-[#9d4423] disabled:opacity-50"
+                className="h-14 w-full rounded-full bg-(--d-primary) text-lg font-semibold text-(--d-primary-fg) hover:bg-(--d-primary-hover) disabled:opacity-50"
               >
                 {submitting ? (
                   <>
