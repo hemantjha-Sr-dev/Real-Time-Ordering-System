@@ -5,6 +5,7 @@ import { useState } from "react";
 import { CircleAlert, Eye, EyeOff, Loader2, Lock, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabaseBrowser } from "@/lib/supabase/browser";
+import { GuestLoginButton } from "./guest-login-button";
 
 export function LoginForm({ mode = "login" }: { mode?: "login" | "signup" }) {
   const signup = mode === "signup";
@@ -52,10 +53,10 @@ export function LoginForm({ mode = "login" }: { mode?: "login" | "signup" }) {
   }
 
   const field =
-    "login-field h-[52px] w-full rounded-[14px] border border-(--d-ink)/15 bg-white pl-12 pr-4 text-[15px] text-(--d-ink) outline-none placeholder:text-(--d-muted-text) focus:border-transparent focus:ring-2 focus:ring-(--d-ink)";
+    "login-field h-12 w-full rounded-xl border border-(--d-border) bg-white pl-12 pr-4 text-[15px] text-(--d-ink) outline-none placeholder:text-(--d-muted-text) focus:border-transparent focus:ring-2 focus:ring-(--d-primary)";
   const icon = "pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-(--d-muted-text)";
   return (
-    <form onSubmit={submit} className="mt-8 space-y-4">
+    <form onSubmit={submit} className="mt-6 space-y-4">
       <label className="block text-sm font-semibold">
         Email
         <span className="relative mt-1.5 block">
@@ -90,7 +91,7 @@ export function LoginForm({ mode = "login" }: { mode?: "login" | "signup" }) {
       <Button
         type="submit"
         disabled={busy}
-        className="h-[52px] w-full rounded-[14px] bg-(--d-primary) text-base font-semibold text-(--d-primary-fg) hover:bg-(--d-primary-hover) disabled:opacity-70"
+        className="h-12 w-full rounded-xl bg-(--d-primary) text-base font-semibold text-(--d-primary-fg) hover:bg-(--d-primary-hover) disabled:opacity-70"
       >
         {busy ? (
           <>
@@ -107,6 +108,12 @@ export function LoginForm({ mode = "login" }: { mode?: "login" | "signup" }) {
           {error}
         </p>
       )}
+      <div className="flex items-center gap-3 py-1 text-xs text-(--d-muted-text)" aria-hidden>
+        <span className="h-px flex-1 bg-(--d-border)" />
+        or
+        <span className="h-px flex-1 bg-(--d-border)" />
+      </div>
+      <GuestLoginButton />
       <p className="pt-2 text-center text-sm text-(--d-muted-text)">
         {signup ? "Already have an account?" : "No account yet?"}{" "}
         <Link href={signup ? "/login" : "/signup"} className="font-semibold text-(--d-accent-text) hover:underline">
